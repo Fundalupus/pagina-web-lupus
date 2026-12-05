@@ -35,15 +35,18 @@ const HERO_SLIDES = [
   },
 ];
 
+/* Sección de donaciones desactivada por ahora: cambiar a true para volver a mostrarla */
+const MOSTRAR_DONACIONES = false;
+
 const NAV_LINKS = [
   { label: "INICIO", href: "#inicio" },
-  { label: "QUIÉNES SOMOS", href: "#mision" },
   { label: "EL LUPUS", href: "#lupus" },
+  { label: "QUIÉNES SOMOS", href: "#mision" },
   { label: "TESTIMONIOS", href: "#testimonios" },
   { label: "NOTICIAS", href: "#noticias" },
   { label: "CONTACTO", href: "#contacto" },
   { label: "DONACIONES", href: "#donaciones", highlight: true },
-];
+].filter((l) => MOSTRAR_DONACIONES || l.href !== "#donaciones");
 
 /* Redes oficiales. Las que tienen href vacío no se muestran hasta tener su enlace. */
 const SOCIALS_FULL = [
@@ -65,7 +68,19 @@ function getCountdown() {
   const hours = Math.floor((diff % 86400000) / 3600000);
   const minutes = Math.floor((diff % 3600000) / 60000);
   const seconds = Math.floor((diff % 60000) / 1000);
-  return { days, hours, minutes, seconds };
+  return { days, hours, minutes, seconds, year: target.getFullYear() };
+}
+
+/* enlace para agregar el Día Mundial del Lupus a Google Calendar (se repite cada año) */
+function googleCalendarUrl(year: number) {
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: "Día Mundial del Lupus",
+    dates: `${year}0510/${year}0511`,
+    details: "Únete a FundaLupus El Salvador para crear conciencia sobre el lupus. https://www.instagram.com/fundalupus/",
+    recur: "RRULE:FREQ=YEARLY",
+  });
+  return `https://calendar.google.com/calendar/render?${params}`;
 }
 
 /* ─── encabezado de sección al estilo del Brand Book:
@@ -99,10 +114,6 @@ function TopBar() {
           <span className="flex items-center gap-1">
             <svg className="w-3 h-3 text-primary-300" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" /></svg>
             San Salvador, El Salvador
-          </span>
-          <span className="flex items-center gap-1">
-            <svg className="w-3 h-3 text-primary-300" fill="currentColor" viewBox="0 0 20 20"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" /></svg>
-            +503 2222-0000
           </span>
           <span className="flex items-center gap-1">
             <svg className="w-3 h-3 text-primary-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
@@ -352,6 +363,14 @@ function ElLupus() {
                 <span key={s} className="bg-primary-50 text-primary-700 border border-primary-200 text-sm px-4 py-1.5 rounded-full">{s}</span>
               ))}
             </div>
+            <div className="mt-8 bg-primary-50 border-l-4 border-primary-400 rounded-r-2xl p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+              <p className="text-sm text-primary-900 leading-relaxed flex-1">
+                ¿Tienes varios de estos síntomas o un diagnóstico reciente? <strong>Escríbenos</strong> y te orientamos.
+              </p>
+              <a href="#contacto" className="flex-shrink-0 bg-primary-400 hover:bg-primary-500 text-white font-bold uppercase tracking-widest text-xs px-6 py-3 rounded-full text-center transition-colors">
+                Contáctanos
+              </a>
+            </div>
           </div>
         </div>
       </div>
@@ -381,68 +400,55 @@ function ElLupus() {
 }
 
 /* ═══════════════════════════════════════
-   SERVICIOS — tarjetas en tonos de la paleta
+   SERVICIOS — tarjetas con foto e información
 ═══════════════════════════════════════ */
 const SERVICIOS = [
   {
-    icon: (
-      <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-      </svg>
-    ),
-    title: "JORNADAS LOCALES",
+    num: "01",
+    title: "Jornadas locales",
     img: charlas,
     alt: "Charla de la Asociación de Lupus El Salvador",
     desc: "Jornadas de salud, talleres y actividades de sensibilización que realizamos en diferentes departamentos de El Salvador.",
-    bg: "bg-primary-400",
   },
   {
-    icon: (
-      <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-      </svg>
-    ),
-    title: "GRUPOS DE APOYO",
+    num: "02",
+    title: "Grupos de apoyo",
     img: evento,
     alt: "Evento de la Asociación de Lupus El Salvador",
     desc: "Grupos de apoyo para pacientes con lupus en todo El Salvador, con sus datos de contacto y horarios de reunión.",
-    bg: "bg-primary-500",
   },
   {
-    icon: (
-      <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-      </svg>
-    ),
-    title: "DÍA DEL LUPUS",
+    num: "03",
+    title: "Día del Lupus",
     img: evento2,
     alt: "Evento del Día del Lupus",
     desc: "El evento más importante a nivel internacional. Únete a nuestra celebración anual cada 10 de mayo.",
-    bg: "bg-primary-700",
   },
 ];
 
 function Servicios() {
   return (
-    <section className="py-24 bg-white">
+    <section className="py-24 bg-primary-50">
       <div className="max-w-6xl mx-auto px-4">
-        <SectionTitle title="¿Cómo te apoyamos?" />
-        <div className="grid md:grid-cols-3 gap-6">
+        <SectionTitle ghost="Apoyo" eyebrow="estamos contigo" title="¿Cómo te apoyamos?" />
+        <div className="grid md:grid-cols-3 gap-8">
           {SERVICIOS.map((card) => (
-            <div key={card.title} className={`${card.bg} text-white rounded-3xl overflow-hidden flex flex-col shadow-lg hover:-translate-y-1.5 hover:shadow-2xl transition-all`}>
-              <div className="relative h-48">
-                <img src={card.img} alt={card.alt} className="w-full h-full object-cover" />
-                <div className={`absolute -bottom-8 left-8 w-16 h-16 rounded-2xl ${card.bg} border-4 border-white flex items-center justify-center`}>{card.icon}</div>
+            <article key={card.title} className="group bg-white rounded-3xl overflow-hidden shadow-md hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 flex flex-col">
+              <div className="relative h-60 overflow-hidden">
+                <img src={card.img} alt={card.alt} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                <div className="absolute inset-0 bg-gradient-to-t from-primary-900/80 via-primary-900/10 to-transparent" />
+                <span className="absolute top-4 right-4 text-white/90 text-sm font-extrabold bg-primary-400/90 backdrop-blur px-3 py-1 rounded-full">{card.num}</span>
+                <h3 className="absolute bottom-4 left-6 right-6 text-white text-2xl font-extrabold uppercase leading-tight drop-shadow">{card.title}</h3>
               </div>
-              <div className="p-8 pt-12 flex flex-col gap-4 flex-1">
-              <h3 className="font-extrabold uppercase tracking-wide text-lg">{card.title}</h3>
-              <p className="text-primary-50/90 text-sm leading-relaxed flex-1">{card.desc}</p>
-              <a href="#contacto" className="inline-flex items-center gap-2 text-white font-bold uppercase tracking-widest text-xs mt-2 group">
-                Más información
-                <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
-              </a>
+              <div className="p-6 flex flex-col gap-4 flex-1">
+                <span className="block h-1 w-12 rounded-full bg-primary-400 group-hover:w-24 transition-all duration-500" />
+                <p className="text-gray-600 text-sm leading-relaxed flex-1">{card.desc}</p>
+                <a href="#contacto" className="inline-flex items-center gap-2 text-primary-500 hover:text-primary-700 font-bold uppercase tracking-widest text-xs">
+                  Más información
+                  <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                </a>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </div>
@@ -455,62 +461,86 @@ function Servicios() {
 ═══════════════════════════════════════ */
 function DiaCountdown() {
   const [cd, setCd] = useState(getCountdown());
+  const [compartido, setCompartido] = useState(false);
   useEffect(() => {
     const t = setInterval(() => setCd(getCountdown()), 1000);
     return () => clearInterval(t);
   }, []);
 
+  const compartir = async () => {
+    const data = { title: "Día Mundial del Lupus", text: `Faltan ${cd.days} días para el Día Mundial del Lupus (10 de mayo). ¡Únete!`, url: window.location.href };
+    try {
+      if (navigator.share) await navigator.share(data);
+      else {
+        await navigator.clipboard.writeText(`${data.text} ${data.url}`);
+        setCompartido(true);
+        setTimeout(() => setCompartido(false), 2500);
+      }
+    } catch {
+      /* el usuario canceló */
+    }
+  };
+
+  const unidades = [
+    { value: cd.days, label: "Días" },
+    { value: cd.hours, label: "Horas" },
+    { value: cd.minutes, label: "Minutos" },
+    { value: cd.seconds, label: "Segundos" },
+  ];
+
   return (
-    <section className="py-20 bg-white border-t border-primary-100">
-      <div className="max-w-6xl mx-auto px-4 grid md:grid-cols-2 gap-12 items-center">
+    <section className="relative py-24 bg-primary-900 text-white overflow-hidden">
+      <span aria-hidden className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-primary-400/20 blur-3xl" />
+      <span aria-hidden className="absolute -bottom-40 -right-20 w-[28rem] h-[28rem] rounded-full bg-primary-500/20 blur-3xl" />
+
+      <div className="relative max-w-6xl mx-auto px-4 grid md:grid-cols-2 gap-14 items-center">
         <div>
-          <p className="text-primary-500 text-sm font-semibold uppercase tracking-widest mb-2 flex items-center gap-2">
-            <span className="inline-block w-8 h-px bg-primary-400" /> Próxima conmemoración
+          <p className="text-primary-300 text-sm font-semibold uppercase tracking-widest mb-3 flex items-center gap-2">
+            <span className="inline-block w-8 h-px bg-primary-300" /> Próxima conmemoración
           </p>
-          <h2 className="text-5xl font-extrabold uppercase text-primary-800 leading-none mb-2">DÍA DEL</h2>
-          <h2 className="text-6xl font-extrabold uppercase text-primary-700 leading-none mb-6">LUPUS</h2>
-          <div className="flex items-center gap-2 text-sm text-gray-600 mb-2">
-            <svg className="w-4 h-4 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-            <span><strong>Día:</strong> 10 de mayo</span>
-          </div>
-          <div className="flex items-center gap-2 text-sm text-gray-600 mb-6">
-            <svg className="w-4 h-4 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-            <span><strong>Lugar:</strong> Día Mundial — Todo el planeta</span>
-          </div>
-          <p className="text-gray-600 text-sm leading-relaxed mb-4">
-            El día 10 de mayo ha sido designado como el <strong>Día Mundial del Lupus</strong>, en el que organizaciones de todo el planeta trabajan para aumentar la sensibilización social y el reconocimiento del lupus como un problema significativo de salud pública.
+          <h2 className="text-5xl md:text-6xl font-extrabold uppercase leading-none mb-6">
+            Día Mundial <span className="block text-primary-400">del Lupus</span>
+          </h2>
+          <p className="text-primary-100 leading-relaxed mb-4">
+            El día 10 de mayo ha sido designado como el <strong className="text-white">Día Mundial del Lupus</strong>, en el que organizaciones de todo el planeta trabajan para aumentar la sensibilización social y el reconocimiento del lupus como un problema significativo de salud pública.
           </p>
-          <p className="text-gray-600 text-sm leading-relaxed mb-6">
+          <p className="text-primary-100 leading-relaxed">
             El lupus no solo afecta al enfermo, sino que trasciende a su familia, amigos y compañeros de trabajo.
           </p>
-          <a href="#lupus" className="inline-block border-2 border-primary-700 text-primary-700 hover:bg-primary-700 hover:text-white font-bold uppercase tracking-widest text-sm px-6 py-3 transition-colors">
-            VISITA LA SECCIÓN
-          </a>
         </div>
 
-        <div className="flex flex-col items-center gap-8">
-          <div className="flex items-center justify-center gap-5">
-            <div className="text-right">
-              <span className="text-3xl font-bold text-primary-400">Día</span><br />
-              <span className="text-3xl font-bold text-primary-700">Mundial</span><br />
-              <span className="text-2xl font-bold text-primary-400">del Lupus</span><br />
-              <span className="text-xl font-semibold text-primary-800">10 Mayo</span>
-            </div>
-            <img src={logo} alt="FundaLupus El Salvador" className="h-32 w-auto" />
+        <div className="flex flex-col items-center gap-10">
+          {/* hoja de calendario */}
+          <div className="w-52 bg-white rounded-3xl shadow-2xl overflow-hidden text-center rotate-[-3deg] hover:rotate-0 hover:scale-105 transition-transform duration-500">
+            <div className="bg-primary-400 py-3 text-sm font-extrabold uppercase tracking-[0.35em]">Mayo</div>
+            <p className="text-8xl font-extrabold text-primary-800 leading-none pt-5">10</p>
+            <p className="text-primary-400 font-bold tracking-widest pb-5 pt-2">{cd.year}</p>
           </div>
 
-          <div className="grid grid-cols-4 gap-1 w-full max-w-sm">
-            {[
-              { value: cd.days, label: "Días" },
-              { value: cd.hours, label: "Horas" },
-              { value: cd.minutes, label: "Minutos" },
-              { value: cd.seconds, label: "Segundos" },
-            ].map(({ value, label }) => (
-              <div key={label} className="bg-primary-700 text-white flex flex-col items-center justify-center py-5 px-2">
-                <span className="text-3xl font-bold leading-none tabular-nums">{String(value).padStart(2, "0")}</span>
-                <span className="text-xs mt-1 opacity-80">{label}</span>
+          {/* cuenta regresiva */}
+          <div className="flex items-start justify-center gap-2 sm:gap-4">
+            {unidades.map(({ value, label }, i) => (
+              <div key={label} className="flex items-start gap-2 sm:gap-4">
+                <div className="flex flex-col items-center">
+                  <span className="w-16 sm:w-20 h-16 sm:h-20 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center overflow-hidden">
+                    <span key={value} className="countdown-tick text-3xl sm:text-4xl font-extrabold tabular-nums">{String(value).padStart(2, "0")}</span>
+                  </span>
+                  <span className="text-[10px] sm:text-xs uppercase tracking-widest text-primary-200 mt-2">{label}</span>
+                </div>
+                {i < unidades.length - 1 && <span className="text-3xl font-bold text-primary-400 leading-[4rem] sm:leading-[5rem]">:</span>}
               </div>
             ))}
+          </div>
+
+          <div className="flex flex-wrap justify-center gap-3">
+            <a href={googleCalendarUrl(cd.year)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-primary-400 hover:bg-primary-500 text-white font-bold uppercase tracking-widest text-xs px-6 py-3.5 rounded-full shadow-lg transition-colors">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+              Agregar a Google Calendar
+            </a>
+            <button onClick={compartir} className="inline-flex items-center gap-2 border-2 border-white/70 hover:bg-white hover:text-primary-800 font-bold uppercase tracking-widest text-xs px-6 py-3 rounded-full transition-colors">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg>
+              {compartido ? "¡Enlace copiado!" : "Compartir"}
+            </button>
           </div>
         </div>
       </div>
@@ -519,28 +549,22 @@ function DiaCountdown() {
 }
 
 /* ═══════════════════════════════════════
-   TESTIMONIOS
+   TESTIMONIOS — anónimos, solo texto
 ═══════════════════════════════════════ */
 const TESTIMONIALS = [
   {
-    name: "María Elena Rodríguez",
     city: "San Salvador",
     years: 5,
-    img: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=400&h=400&fit=crop&auto=format",
     quote: "Cuando me diagnosticaron pensé que mi vida había terminado. Hoy, cinco años después, soy parte de una comunidad que me da fuerza cada día. El lupus no me define, pero me enseñó a valorar cada momento.",
   },
   {
-    name: "Ana Lucía Martínez",
     city: "Santa Ana",
     years: 3,
-    img: "https://images.unsplash.com/photo-1489278353717-f64c6ee8a4d2?w=400&h=400&fit=crop&auto=format",
     quote: "Lo más difícil fue que nadie me creía porque se me veía bien. Gracias a esta asociación encontré médicos que me escucharon y personas que de verdad entienden lo que es vivir con lupus.",
   },
   {
-    name: "Carmen Sofía Valle",
     city: "San Miguel",
     years: 8,
-    img: "https://images.unsplash.com/photo-1562337404-3044c84ac061?w=400&h=400&fit=crop&auto=format",
     quote: "Soy mamá, trabajadora y guerrera del lupus. Aprendí a escuchar mi cuerpo y a no rendirme. Si estás recién diagnosticada, sabe que no estás sola — somos muchas y somos fuertes.",
   },
 ];
@@ -548,30 +572,29 @@ const TESTIMONIALS = [
 function Testimonios() {
   const [active, setActive] = useState(0);
   const t = TESTIMONIALS[active];
+  const mover = (d: number) => setActive((a) => (a + d + TESTIMONIALS.length) % TESTIMONIALS.length);
   return (
     <section id="testimonios" className="py-24 bg-primary-50">
-      <div className="max-w-5xl mx-auto px-4">
+      <div className="max-w-4xl mx-auto px-4">
         <SectionTitle ghost="Voces" eyebrow="voces reales" title="Testimonios" />
 
-        <div className="bg-white rounded-3xl shadow-xl overflow-hidden grid md:grid-cols-5">
-          <div className="md:col-span-2 relative min-h-[300px]">
-            <img src={t.img} alt={t.name} className="absolute inset-0 w-full h-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-primary-900/90 via-primary-800/30 to-transparent" />
-            <div className="absolute bottom-6 left-6 text-white">
-              <p className="text-xl font-bold">{t.name}</p>
-              <p className="text-primary-200 text-sm">{t.city} · {t.years} años con diagnóstico</p>
-            </div>
-          </div>
-          <div className="md:col-span-3 p-10 md:p-12 flex flex-col justify-center">
-            <span className="text-8xl font-extrabold text-primary-200 leading-none h-12">“</span>
-            <p className="font-sans text-primary-900 text-lg font-light italic leading-relaxed mb-8">{t.quote}</p>
-            <div className="flex items-center gap-3">
-              {TESTIMONIALS.map((p, i) => (
-                <button key={p.name} onClick={() => setActive(i)} aria-label={p.name} className={`rounded-full overflow-hidden transition-all ${i === active ? "w-12 h-12 ring-4 ring-primary-400" : "w-10 h-10 opacity-60 hover:opacity-100"}`}>
-                  <img src={p.img} alt="" className="w-full h-full object-cover" />
-                </button>
-              ))}
-            </div>
+        <div className="relative bg-white rounded-3xl shadow-xl px-8 py-12 md:px-16 md:py-14 text-center">
+          <span aria-hidden className="block text-8xl font-extrabold text-primary-200 leading-none h-12">“</span>
+          <p key={active} className="countdown-tick font-sans text-primary-900 text-lg md:text-xl font-light italic leading-relaxed">{t.quote}</p>
+          <p className="mt-6 text-sm font-semibold uppercase tracking-widest text-primary-400">
+            {t.city} · {t.years} años con diagnóstico
+          </p>
+
+          <div className="mt-8 flex items-center justify-center gap-4">
+            <button onClick={() => mover(-1)} aria-label="Testimonio anterior" className="w-10 h-10 rounded-full border border-primary-200 text-primary-500 hover:bg-primary-400 hover:text-white hover:border-primary-400 flex items-center justify-center transition-colors">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
+            </button>
+            {TESTIMONIALS.map((p, i) => (
+              <button key={p.city} onClick={() => setActive(i)} aria-label={`Testimonio ${i + 1}`} className={`h-2.5 rounded-full transition-all ${i === active ? "w-8 bg-primary-400" : "w-2.5 bg-primary-200 hover:bg-primary-300"}`} />
+            ))}
+            <button onClick={() => mover(1)} aria-label="Testimonio siguiente" className="w-10 h-10 rounded-full border border-primary-200 text-primary-500 hover:bg-primary-400 hover:text-white hover:border-primary-400 flex items-center justify-center transition-colors">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+            </button>
           </div>
         </div>
       </div>
@@ -612,46 +635,77 @@ function Galeria() {
 }
 
 /* ═══════════════════════════════════════
-   NOTICIAS
+   NOTICIAS — prensa sobre la fundación + últimas publicaciones de Instagram
 ═══════════════════════════════════════ */
+const INSTAGRAM_URL = "https://www.instagram.com/fundalupus/";
+
+/* Notas de prensa sobre la fundación; cada tarjeta abre la nota original en una pestaña nueva */
 const NOTICIAS = [
   {
-    date: "15 AGO",
-    title: "Jornada de sensibilización sobre lupus en el Hospital Nacional Rosales",
-    img: jornadas,
-    alt: "Jornada de sensibilización sobre lupus",
+    source: "Diario Mi Chero",
+    title: "Unidos para luchar contra el lupus: pacientes salvadoreños se organizan en una nueva fundación",
+    href: noticia,
+    img: noticia,
+    alt: "Recorte del periódico Mi Chero sobre Lupus El Salvador",
   },
   {
-    date: "02 AGO",
-    title: "Lupus y fotosensibilidad: cómo protegerte en el verano salvadoreño",
-    img: noticia,
-    alt: "Información sobre lupus y sol",
+    source: "Última Hora · 14 ago 2017",
+    title: "Funda Lupus realizó su primera jornada para el paciente con lupus, con más de 80 asistentes",
+    href: "https://ultimahora.sv/funda-lupus-realizo-primera-jornada-contra-la-enfermedad/",
+    img: jornadas,
+    alt: "Jornada de FundaLupus El Salvador",
   },
 ];
+
+/* Últimas publicaciones de @fundalupus. Para actualizar, copia el código del enlace
+   de la publicación (instagram.com/p/CODIGO/) y ponlo al inicio de la lista. */
+const INSTAGRAM_POSTS = ["DgbieqpjdQu", "DgYiOphCSRD", "DgWVSybnHpu"];
 
 function Noticias() {
   return (
     <section id="noticias" className="py-24 bg-primary-50">
-      <div className="max-w-6xl mx-auto px-4 grid md:grid-cols-3 gap-8 items-stretch">
-        <div className="flex flex-col justify-center">
+      <div className="max-w-6xl mx-auto px-4">
+        <div className="grid md:grid-cols-2 gap-6 items-end mb-12">
           <SectionTitle ghost="News" eyebrow="actualidad" title="Últimas noticias" center={false} />
-          <p className="text-gray-600 leading-relaxed">
-            Las noticias más importantes sobre la enfermedad, así como eventos, actividades y jornadas de la Asociación de Lupus El Salvador.
+          <p className="text-gray-600 leading-relaxed md:mb-10">
+            Eventos, actividades y jornadas de la Asociación de Lupus El Salvador, y lo que se ha dicho de nosotros en la prensa.
           </p>
         </div>
 
-        {NOTICIAS.map((n) => (
-          <article key={n.title} className="bg-white rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-shadow group flex flex-col">
-            <div className="relative h-52 overflow-hidden">
-              <img src={n.img} alt={n.alt} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
-              <span className="absolute top-4 left-4 bg-primary-400 text-white text-xs font-bold px-3 py-1 rounded-full">{n.date}</span>
-            </div>
-            <div className="p-6 flex-1 flex flex-col">
-              <h3 className="font-bold text-primary-800 leading-snug flex-1">{n.title}</h3>
-              <span className="mt-4 text-xs font-bold uppercase tracking-widest text-primary-400">Leer más →</span>
-            </div>
-          </article>
-        ))}
+        <div className="grid md:grid-cols-2 gap-8">
+          {NOTICIAS.map((n) => (
+            <a key={n.title} href={n.href} target="_blank" rel="noopener noreferrer" className="bg-white rounded-3xl overflow-hidden shadow-md hover:shadow-2xl hover:-translate-y-1.5 transition-all group grid sm:grid-cols-5">
+              <div className="sm:col-span-2 relative h-56 sm:h-full overflow-hidden">
+                <img src={n.img} alt={n.alt} className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700" />
+              </div>
+              <div className="sm:col-span-3 p-6 flex flex-col">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-primary-400 mb-2">{n.source}</p>
+                <h3 className="font-bold text-primary-800 leading-snug flex-1">{n.title}</h3>
+                <span className="mt-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-500 group-hover:text-primary-700">
+                  Leer más
+                  <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                </span>
+              </div>
+            </a>
+          ))}
+        </div>
+
+        <div className="mt-16">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <h3 className="text-2xl font-extrabold uppercase text-primary-800">Lo más reciente en Instagram</h3>
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 self-start bg-primary-400 hover:bg-primary-500 text-white font-bold uppercase tracking-widest text-xs px-6 py-3 rounded-full transition-colors">
+              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d={SOCIALS_FULL[1].icon} /></svg>
+              Ver más en @fundalupus
+            </a>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {INSTAGRAM_POSTS.map((code) => (
+              <div key={code} className="bg-white rounded-3xl shadow-md overflow-hidden">
+                <iframe src={`https://www.instagram.com/p/${code}/embed`} title={`Publicación de Instagram de FundaLupus (${code})`} loading="lazy" className="w-full h-[540px] border-0" />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -699,9 +753,6 @@ function Donaciones() {
             Donar ahora
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
           </a>
-          <a href="#contacto" className="border-2 border-white text-white hover:bg-white/10 font-bold uppercase tracking-widest px-10 py-4 rounded-full transition-colors text-sm">
-            Contáctanos
-          </a>
         </div>
       </div>
     </section>
@@ -709,86 +760,36 @@ function Donaciones() {
 }
 
 /* ═══════════════════════════════════════
-   CONTACTO + REDES
+   CONTACTO — horario + redes
 ═══════════════════════════════════════ */
 function Contacto() {
-  const [sent, setSent] = useState(false);
-  const [form, setForm] = useState({ nombre: "", email: "", mensaje: "" });
-  const inputCls = "w-full bg-primary-50 border border-primary-100 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary-400 focus:bg-white transition-colors";
-
   return (
     <section id="contacto" className="py-24 bg-white">
-      <div className="max-w-6xl mx-auto px-4">
+      <div className="max-w-5xl mx-auto px-4">
         <SectionTitle title="Contacto" />
-        <div className="grid md:grid-cols-2 gap-10">
-          <div className="flex flex-col gap-6">
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div className="bg-primary-50 rounded-2xl p-6">
-                <div className="w-11 h-11 bg-primary-400 rounded-xl flex items-center justify-center text-white mb-4">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                </div>
-                <p className="font-bold text-primary-800 text-sm uppercase tracking-wide mb-2">Horario</p>
-                <p className="text-gray-600 text-sm">Lunes – Viernes: 8:00 – 16:00</p>
-                <p className="text-gray-600 text-sm">Sábados, domingos y festivos: cerrado</p>
-              </div>
-              <div className="bg-primary-50 rounded-2xl p-6">
-                <div className="w-11 h-11 bg-primary-700 rounded-xl flex items-center justify-center text-white mb-4">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                </div>
-                <p className="font-bold text-primary-800 text-sm uppercase tracking-wide mb-2">Dónde estamos</p>
-                <p className="text-gray-600 text-sm">Colonia Escalón, 3a Calle Pte.</p>
-                <p className="text-gray-600 text-sm">San Salvador, El Salvador</p>
-                <p className="text-gray-600 text-sm">+503 2222-0000</p>
-                <p className="text-gray-600 text-sm break-all">lupussv@asociacion.org.sv</p>
-              </div>
+        <div className="grid md:grid-cols-2 gap-6">
+          <div className="bg-primary-50 rounded-3xl p-8">
+            <div className="w-12 h-12 bg-primary-400 rounded-xl flex items-center justify-center text-white mb-5">
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             </div>
-
-            <div className="bg-gradient-to-br from-primary-700 to-primary-800 rounded-2xl p-6 text-white">
-              <p className="font-bold uppercase tracking-wide text-sm mb-4">Síguenos en redes</p>
-              <div className="flex flex-wrap gap-3">
-                {SOCIALS.map((s) => (
-                  <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 bg-white/10 hover:bg-white hover:text-primary-700 rounded-xl px-4 py-3 transition-colors">
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d={s.icon} /></svg>
-                    <div className="text-left">
-                      <p className="font-bold text-sm leading-tight">{s.name}</p>
-                      <p className="text-xs opacity-75">{s.handle}</p>
-                    </div>
-                  </a>
-                ))}
-              </div>
-            </div>
+            <p className="font-bold text-primary-800 uppercase tracking-wide mb-3">Horario</p>
+            <p className="text-gray-600">Lunes – Viernes: 8:00 – 16:00</p>
+            <p className="text-gray-600">Sábados, domingos y festivos: cerrado</p>
           </div>
 
-          <div className="bg-white rounded-3xl shadow-xl border border-primary-100 p-8">
-            <h3 className="text-xl font-extrabold uppercase text-primary-800 tracking-wide mb-6">Envíanos un mensaje</h3>
-            {!sent ? (
-              <form onSubmit={(e) => { e.preventDefault(); setSent(true); }} className="flex flex-col gap-4">
-                <div>
-                  <label className="text-xs font-bold uppercase tracking-wide text-primary-800 block mb-1">Tu nombre</label>
-                  <input type="text" required value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} className={inputCls} placeholder="María García" />
-                </div>
-                <div>
-                  <label className="text-xs font-bold uppercase tracking-wide text-primary-800 block mb-1">Correo electrónico</label>
-                  <input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={inputCls} placeholder="maria@correo.com" />
-                </div>
-                <div>
-                  <label className="text-xs font-bold uppercase tracking-wide text-primary-800 block mb-1">Mensaje</label>
-                  <textarea required rows={5} value={form.mensaje} onChange={(e) => setForm({ ...form, mensaje: e.target.value })} className={`${inputCls} resize-none`} placeholder="¿En qué podemos ayudarte?" />
-                </div>
-                <button type="submit" className="bg-primary-400 hover:bg-primary-500 text-white font-bold uppercase tracking-widest text-sm py-3.5 rounded-full shadow-md transition-colors">
-                  Enviar mensaje
-                </button>
-              </form>
-            ) : (
-              <div className="bg-primary-50 rounded-2xl p-8 text-center">
-                <span className="text-4xl block mb-3">🦋</span>
-                <p className="font-bold text-primary-800 uppercase tracking-wide">¡Mensaje recibido!</p>
-                <p className="text-gray-600 text-sm mt-2">Gracias, {form.nombre}. Te responderemos pronto.</p>
-                <button onClick={() => { setSent(false); setForm({ nombre: "", email: "", mensaje: "" }); }} className="mt-4 text-xs text-primary-500 hover:text-primary-800 font-semibold uppercase tracking-wide">
-                  Enviar otro mensaje
-                </button>
-              </div>
-            )}
+          <div className="bg-gradient-to-br from-primary-700 to-primary-800 rounded-3xl p-8 text-white">
+            <p className="font-bold uppercase tracking-wide mb-5">Síguenos en redes</p>
+            <div className="flex flex-col gap-3">
+              {SOCIALS.map((s) => (
+                <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 bg-white/10 hover:bg-white hover:text-primary-700 rounded-xl px-5 py-4 transition-colors">
+                  <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d={s.icon} /></svg>
+                  <div className="text-left">
+                    <p className="font-bold text-sm leading-tight">{s.name}</p>
+                    <p className="text-xs opacity-75">{s.handle}</p>
+                  </div>
+                </a>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -816,10 +817,8 @@ function Footer() {
           </ul>
         </div>
         <div>
-          <p className="font-bold uppercase tracking-wide text-white text-sm mb-4">Contacto</p>
-          <p className="text-sm">San Salvador, El Salvador</p>
-          <p className="text-sm">+503 2222-0000</p>
-          <p className="text-sm mb-4">lupussv@asociacion.org.sv</p>
+          <p className="font-bold uppercase tracking-wide text-white text-sm mb-4">Síguenos</p>
+          <p className="text-sm mb-4">San Salvador, El Salvador</p>
           <div className="flex gap-3">
             {SOCIALS.map((s) => (
               <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.name} className="w-9 h-9 rounded-full bg-white/10 hover:bg-primary-400 flex items-center justify-center transition-colors">
@@ -830,13 +829,8 @@ function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-4 py-5 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-primary-200">
+        <div className="max-w-7xl mx-auto px-4 py-5 text-center text-xs text-primary-200">
           <p>2026 © Asociación de Lupus El Salvador · Toda la información es educativa, no reemplaza la consulta médica.</p>
-          <div className="flex gap-5 font-semibold uppercase tracking-wide">
-            {["Privacidad", "Términos Legales", "Cookies"].map((l) => (
-              <a key={l} href="#" className="hover:text-white transition-colors">{l}</a>
-            ))}
-          </div>
         </div>
       </div>
     </footer>
@@ -852,14 +846,14 @@ export default function App() {
       <TopBar />
       <Navbar />
       <Hero />
-      <Mision />
       <ElLupus />
+      <Mision />
       <Servicios />
       <DiaCountdown />
       <Testimonios />
       <Galeria />
       <Noticias />
-      <Donaciones />
+      {MOSTRAR_DONACIONES && <Donaciones />}
       <Contacto />
       <Footer />
     </div>
